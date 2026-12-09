@@ -1,0 +1,2 @@
+# Pipeline JSON exports are not supported by Git folders and block git add
+*.dbpipeline.json
