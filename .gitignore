@@ -1,2 +1,6 @@
 # Pipeline JSON exports are not supported by Git folders and block git add
 *.dbpipeline.json
+
+# Databricks job JSON exports are not supported by Git folders and block git add
+# (the Git-friendly snapshot is Fraude_Detect_Customers_Ingestion_Source_To_Silver.job.yml)
+*.dbjob.json

@@ -1,0 +1,50 @@
+# =============================================================================
+# Lakeflow Job — Fraude_Detect_Customers_Ingestion_Source_To_Silver (job_id: 19661445679837)
+#
+# Git-friendly YAML snapshot of the live job (Declarative Automation Bundles
+# resource format). The serialized *.dbjob.json is not a supported Git folder
+# asset type and is ignored; this YAML is the committed source-of-truth.
+# The live definition is managed in the Jobs UI / API.
+#
+# Task graph:
+#   source_to_bronze ─► bronze_to_silver
+#
+#   source_to_bronze : Fraud_Detect_Load_Data_Postgresql_To_Bronze
+#                      (Lakeflow Connect managed ingestion — connection
+#                       fraud_detect_postgres_conn, neondb.public.customers
+#                       -> fraud_detection.bronze; pipeline lives outside this
+#                       project folder, referenced by id)
+#   bronze_to_silver : Fraud_Detect_BatchProcessing_SDP
+#                      (Lakeflow SDP — bronze -> fraud_detection.silver,
+#                       source glob Fraud_Detect_BatchProcessing_SDP(Spark
+#                       Declarative Pipeline)/silver/**)
+# =============================================================================
+
+resources:
+  jobs:
+    fraude_detect_customers_ingestion_source_to_silver:
+      name: "Fraude_Detect_Customers_Ingestion_Source_To_Silver"
+      email_notifications:
+        no_alert_for_skipped_runs: false
+      timeout_seconds: 0
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
+
+      tasks:
+        # ---- Stage 1: PostgreSQL ingestion into bronze ------------------------
+        - task_key: source_to_bronze
+          run_if: ALL_SUCCESS
+          pipeline_task:
+            pipeline_id: 291a74e4-6825-41d1-9caa-3ed649b13d29   # Fraud_Detect_Load_Data_Postgresql_To_Bronze (Lakeflow Connect)
+          timeout_seconds: 0
+
+        # ---- Stage 2: bronze -> silver (after ingestion completes) -------------
+        - task_key: bronze_to_silver
+          run_if: ALL_SUCCESS
+          depends_on:
+            - task_key: source_to_bronze
+          pipeline_task:
+            pipeline_id: c9c76683-57d7-4870-86fd-7c447c753525   # Fraud_Detect_BatchProcessing_SDP (Lakeflow SDP)
+          timeout_seconds: 0
